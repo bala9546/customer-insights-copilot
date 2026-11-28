@@ -1,0 +1,203 @@
+/* =====================================================================
+   COMMON THEME  ·  "Dusk & Sage"
+   One shared look for all of Bala's projects.
+
+   This exact same file sits in every project. To change the look of
+   ALL projects, change the colours in section 1 and copy the file to
+   each project again. You never need to touch the rest.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* ---------------------------------------------------------------------
+   1. THE PALETTE  (edit these to restyle everything)
+   Main look: "Dusk" - softly dark graphite, not pitch black.
+   --------------------------------------------------------------------- */
+:root, :root[data-theme="dark"] {
+  /* backgrounds */
+  --ae-bg:          #2B2D31;   /* Graphite   - page background */
+  --ae-surface:     #34373C;   /* Slate      - cards */
+  --ae-surface-2:   #3E4147;   /* Smoke      - hover, soft fills */
+  --ae-line:        #484B51;   /* Ash        - borders */
+  --ae-line-strong: #5A5E65;   /* Ash Dark   - chart axes */
+
+  /* text */
+  --ae-ink:   #F0ECE4;         /* Warm White - main text */
+  --ae-ink-2: #C9C4BA;         /* Stone      - secondary text */
+  --ae-muted: #A39E94;         /* Pebble     - small labels */
+
+  /* the one accent colour */
+  --ae-accent:      #A3C4AD;   /* Sage       - signature accent */
+  --ae-accent-soft: #3A4A40;
+  --ae-on-accent:   #22262A;   /* text on an accent button */
+
+  /* status colours, all softened */
+  --ae-good: #93C49F; /* Fern */  --ae-good-soft: #344538;
+  --ae-warn: #E3B871; /* Honey */  --ae-warn-soft: #4A4030;
+  --ae-bad:  #E9907F; /* Coral */  --ae-bad-soft:  #4D3633;
+  --ae-info: #98B4CF; /* Dusty Blue */  --ae-info-soft: #34404C;
+  --ae-plum: #BEAAD2; /* Lavender */
+
+  /* chart colours, in order */
+  --ae-c1: #93BB9F;  /* sage */
+  --ae-c2: #E39E7F;  /* terracotta */
+  --ae-c3: #98B4CF;  /* dusty blue */
+  --ae-c4: #DFBE7C;  /* ochre */
+  --ae-c5: #BEAAD2;  /* lavender */
+
+  /* risk scale: very high -> very low */
+  --ae-r1: #E9907F; --ae-r2: #A8695C; --ae-r3: #5E6168; --ae-r4: #62866D; --ae-r5: #93C49F;
+
+  /* shape and type */
+  --ae-radius: 14px;
+  --ae-radius-sm: 9px;
+  --ae-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 8px 24px rgba(0, 0, 0, .14);
+  --ae-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ae-font-head: "Fraunces", Georgia, "Times New Roman", serif;
+  --ae-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+
+/* Optional light version ("Linen"): only used when a page's own
+   theme button is set to Light. */
+:root[data-theme="light"] {
+  --ae-bg: #F5F1EA; --ae-surface: #FFFDF8; --ae-surface-2: #EEE8DE;
+  --ae-line: #E3DCD0; --ae-line-strong: #CFC6B7;
+  --ae-ink: #2A2723; --ae-ink-2: #5C564D; --ae-muted: #7A7368;
+  --ae-accent: #4F6F5C; --ae-accent-soft: #E3EBE4; --ae-on-accent: #FFFFFF;
+  --ae-good: #4A7556; --ae-good-soft: #E2EDE3;
+  --ae-warn: #9A6424; --ae-warn-soft: #F5E9D6;
+  --ae-bad:  #A9473D; --ae-bad-soft:  #F6E3DF;
+  --ae-info: #4D6E8C; --ae-info-soft: #E3EAF1;
+  --ae-plum: #765D8A;
+  --ae-c1: #5B7F68; --ae-c2: #C47A5A; --ae-c3: #6A87A3; --ae-c4: #C9A25B; --ae-c5: #8E7AA3;
+  --ae-r1: #A8483D; --ae-r2: #D99A86; --ae-r3: #D8D1C4; --ae-r4: #9CB8A4; --ae-r5: #4F7A5A;
+  --ae-shadow: 0 1px 2px rgba(60, 48, 30, .04), 0 6px 20px rgba(60, 48, 30, .05);
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------
+   2. SHARED BASICS  (every project)
+   --------------------------------------------------------------------- */
+html.ae body {
+  font-family: var(--ae-font);
+  background: var(--ae-bg);
+  color: var(--ae-ink);
+  -webkit-font-smoothing: antialiased;
+}
+html.ae h1, html.ae h2 {
+  font-family: var(--ae-font-head);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ae-ink);
+}
+html.ae ::selection { background: var(--ae-accent-soft); color: var(--ae-ink); }
+html.ae input[type="range"] { accent-color: var(--ae-accent); }
+
+/* ---------------------------------------------------------------------
+   3. PROJECT CONNECTORS
+   Each project names its colours differently. These blocks point
+   those names at the palette above. The odd-looking ":not(#_)" just
+   makes sure the shared theme wins over the page's old colours.
+   --------------------------------------------------------------------- */
+
+/* Customer Insights Agent + Loan Default dashboard */
+html.ae:not(#_) {
+  --bg: var(--ae-bg);
+  --surface: var(--ae-surface);
+  --surface-2: var(--ae-surface-2);
+  --bad: var(--ae-bad);
+  --shadow: var(--ae-shadow);
+}
+
+/* Customer Insights Agent */
+html.ae-insights:not(#_) {
+  --tx: var(--ae-ink); --mu: var(--ae-muted); --bd: var(--ae-line);
+  --ac: var(--ae-accent); --ac-soft: var(--ae-accent-soft);
+  --ok: var(--ae-good); --ok-soft: var(--ae-good-soft);
+  --wn: var(--ae-warn); --wn-soft: var(--ae-warn-soft);
+  --bad-soft: var(--ae-bad-soft);
+}
+html.ae-insights .logo,
+html.ae-insights .seg button[aria-pressed="true"],
+html.ae-insights button.p, html.ae-insights a.p { color: var(--ae-on-accent); }
+html.ae-insights .card, html.ae-insights .kpi { border-radius: var(--ae-radius); }
+html.ae-insights .hero h1 { font-weight: 500; }
+html.ae-insights .card h2 { font-size: 1.12rem; }
+html.ae-insights .answer .hl { font-family: var(--ae-font-head); font-weight: 500; }
+
+/* Loan Default dashboard */
+html.ae-loan:not(#_) {
+  --ink: var(--ae-ink); --ink-2: var(--ae-ink-2); --muted: var(--ae-muted);
+  --line: var(--ae-line); --axis: var(--ae-line-strong);
+  --accent: var(--ae-accent); --accent-ink: var(--ae-on-accent);
+  --s1: var(--ae-c1); --s2: var(--ae-c2);
+  --good: var(--ae-c1);
+  --b-vh: var(--ae-r1); --b-h: var(--ae-r2); --b-m: var(--ae-r3); --b-l: var(--ae-r4); --b-vl: var(--ae-r5);
+  --pos: var(--ae-good); --neg: var(--ae-bad);
+  --chip: var(--ae-bad-soft); --chip-ink: var(--ae-bad);
+  --font: var(--ae-font); --mono: var(--ae-font-mono);
+}
+html.ae-loan .kpis, html.ae-loan .panel { border-radius: var(--ae-radius); box-shadow: var(--ae-shadow); }
+html.ae-loan h1 { font-size: 30px; font-weight: 500; }
+html.ae-loan h2 { font-size: 20px; font-weight: 500; }
+html.ae-loan nav.sections a:hover { border-bottom-color: var(--ae-accent); }
+
+/* Retentix */
+html.ae-retentix:not(#_), html.ae-retentix body:not(#_) {
+  --bg-main: var(--ae-bg);
+  --bg-sidebar: var(--ae-surface);
+  --bg-card: var(--ae-surface);
+  --bg-card-hover: var(--ae-surface-2);
+  --bg-subtle: var(--ae-surface-2);
+  --border-rule: var(--ae-line);
+  --border-light: var(--ae-line-strong);
+  --text-main: var(--ae-ink);
+  --text-muted: var(--ae-ink-2);
+  --text-dim: var(--ae-muted);
+  --crimson: var(--ae-bad); --crimson-dark: var(--ae-bad);
+  --crimson-glow: color-mix(in srgb, var(--ae-bad) 16%, transparent);
+  --amber: var(--ae-warn);
+  --amber-glow: color-mix(in srgb, var(--ae-warn) 16%, transparent);
+  --emerald: var(--ae-good); --emerald-dark: var(--ae-good);
+  --emerald-glow: color-mix(in srgb, var(--ae-good) 16%, transparent);
+  --cyan: var(--ae-info);
+  --indigo: var(--ae-accent);
+  --indigo-glow: color-mix(in srgb, var(--ae-accent) 16%, transparent);
+  --purple: var(--ae-plum);
+  --font-sans: var(--ae-font);
+  --font-display: var(--ae-font-head);
+  --font-mono: var(--ae-font-mono);
+}
+/* the page had its own colour-switcher; the shared theme replaces it */
+html.ae-retentix .theme-bar { display: none !important; }
+/* calmer background: no grid pattern or glow */
+html.ae-retentix body, html.ae-retentix .main-area, html.ae-retentix .workspace {
+  background-image: none !important;
+}
+html.ae-retentix .brand-logo span:first-child {
+  background: none; -webkit-text-fill-color: currentColor; color: var(--ae-ink);
+}
+html.ae-retentix .card, html.ae-retentix .stat-box {
+  background: var(--ae-surface); box-shadow: var(--ae-shadow); border-radius: var(--ae-radius);
+}
+html.ae-retentix .card:hover, html.ae-retentix .stat-box:hover { box-shadow: var(--ae-shadow); }
+html.ae-retentix .page-title { font-weight: 500; }
+html.ae-retentix .stat-box .number, html.ae-retentix .kpi-item .val { font-weight: 500; }
+html.ae-retentix .card-title { font-weight: 600; }
+/* buttons and badges: one solid colour instead of gradients */
+html.ae-retentix .brand-badge, html.ae-retentix .author-avatar, html.ae-retentix .chat-avatar,
+html.ae-retentix button.btn-indigo {
+  background: var(--ae-accent); color: var(--ae-on-accent); border-color: var(--ae-accent);
+}
+html.ae-retentix button.btn-primary {
+  background: var(--ae-accent); color: var(--ae-on-accent); border-color: var(--ae-accent); box-shadow: none;
+}
+html.ae-retentix button.btn-primary:hover, html.ae-retentix button.btn-indigo:hover {
+  background: color-mix(in srgb, var(--ae-accent) 88%, var(--ae-ink)); filter: none; box-shadow: none;
+}
+html.ae-retentix .nav-item.active {
+  background: var(--ae-accent-soft); color: var(--ae-accent); border-color: transparent;
+}
+html.ae-retentix .tip-bubble { background: var(--ae-ink); color: var(--ae-bg); }
+html.ae-retentix [style*="text-shadow"], html.ae-retentix .glow { text-shadow: none !important; }
