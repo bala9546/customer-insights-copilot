@@ -29,12 +29,14 @@ class FakeOpenAI(BaseHTTPRequestHandler):
     """A local stand-in for an OpenAI-compatible API (like Groq), driven by the mock agent."""
 
     seen_auth = []
+    seen_agents = []
 
     def log_message(self, *args):
         pass
 
     def do_POST(self):
         FakeOpenAI.seen_auth.append(self.headers.get("Authorization"))
+        FakeOpenAI.seen_agents.append(self.headers.get("User-Agent"))
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if "tools" in payload:
             turn = agentic.MockAgent().chat(payload["messages"], payload["tools"])
@@ -113,6 +115,39 @@ class AgentRunTests(unittest.TestCase):
                 self.assertTrue(result["verified"])
                 self.assertIn("read_theme_reviews", [t["tool"] for t in result["trace"]])
                 self.assertTrue(FakeOpenAI.seen_auth and all(a == "Bearer test-key" for a in FakeOpenAI.seen_auth))
+                self.assertTrue(all(a and not a.startswith("Python-urllib") for a in FakeOpenAI.seen_agents))
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+class Refused(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = b"error code: 1010"
+        self.send_response(403)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+class FatalErrorTests(unittest.TestCase):
+    def test_refused_request_is_not_retried(self):
+        import llm
+        server = HTTPServer(("127.0.0.1", 0), Refused)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        env = {"LLM_API_KEY": "k", "LLM_BASE_URL": f"http://127.0.0.1:{server.server_port}",
+               "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
+        try:
+            with mock.patch.dict(os.environ, env), mock.patch.object(llm.time, "sleep") as sleep:
+                model = llm.OpenAICompatModel()
+                with self.assertRaises(llm.FatalAPIError):
+                    model.chat([{"role": "user", "content": "hi"}], [])
+                with self.assertRaises(llm.FatalAPIError):
+                    model.complete_json("t", "s", "p")
+                sleep.assert_not_called()
         finally:
             server.shutdown()
             server.server_close()

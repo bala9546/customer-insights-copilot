@@ -16,6 +16,10 @@ class ModelError(Exception):
     pass
 
 
+class FatalAPIError(ModelError):
+    """A request the provider will never accept (bad key, blocked, wrong URL): do not retry."""
+
+
 def parse_json(text):
     """Pull the JSON object out of a model reply, tolerating code fences."""
     text = re.sub(r"^```(?:json)?|```$", "", (text or "").strip(), flags=re.M).strip()
@@ -41,6 +45,8 @@ class _RealModel:
                 text, tokens = self._call(system, prompt)
                 self.tokens_used += tokens
                 return parse_json(text)
+            except FatalAPIError:
+                raise
             except ModelError as exc:  # bad JSON: ask again
                 last = exc
             except Exception as exc:  # rate limit (429), busy (503) or network: wait longer each time
@@ -91,17 +97,33 @@ class OpenAICompatModel(_RealModel):
         self.base_url = os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
         self.name = model or os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 
+    @staticmethod
+    def _ssl_context():
+        import ssl
+        try:  # use certifi's certificates when installed (fixes CERTIFICATE_VERIFY_FAILED on some Macs)
+            import certifi
+            return ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            return ssl.create_default_context()
+
     def _post(self, payload):
         import urllib.error
         import urllib.request
         request = urllib.request.Request(
             self.base_url + "/chat/completions", data=json.dumps(payload).encode("utf-8"), method="POST",
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"})
+            headers={"Content-Type": "application/json", "Accept": "application/json",
+                     # Some providers' firewalls block Python's default user agent (Cloudflare error 1010).
+                     "User-Agent": "customer-insights-agent/1.1",
+                     "Authorization": f"Bearer {self.key}"})
         try:
-            with urllib.request.urlopen(request, timeout=180) as response:
+            with urllib.request.urlopen(request, timeout=180, context=self._ssl_context()) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")[:300]
+            if exc.code in (400, 401, 403, 404):
+                hint = {401: "check LLM_API_KEY", 403: "the request was refused; check the key, LLM_BASE_URL and network",
+                        404: "check LLM_BASE_URL and LLM_MODEL", 400: "the provider rejected the request"}[exc.code]
+                raise FatalAPIError(f"HTTP {exc.code} ({hint}): {body}") from exc
             wait = exc.headers.get("retry-after") if exc.headers else None
             raise RuntimeError(f"HTTP {exc.code}: {body}" + (f" (retry after {wait}s)" if wait else "")) from exc
 
@@ -129,6 +151,8 @@ class OpenAICompatModel(_RealModel):
                 tokens = data.get("usage", {}).get("total_tokens", 0)
                 self.tokens_used += tokens
                 return {"content": message.get("content") or "", "tool_calls": calls, "tokens": tokens}
+            except FatalAPIError:
+                raise
             except Exception as exc:  # rate limit, busy server or network
                 last = exc
                 if attempt < self.retries - 1:
