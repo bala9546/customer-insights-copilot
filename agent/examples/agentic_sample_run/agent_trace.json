@@ -1,0 +1,56 @@
+[
+  {
+    "step": 1,
+    "tool": "profile_data",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 2,
+    "tool": "sample_reviews",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 3,
+    "tool": "propose_codebook",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 4,
+    "tool": "label_reviews",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 5,
+    "tool": "compute_metrics",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 6,
+    "tool": "read_theme_reviews",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 7,
+    "tool": "read_theme_reviews",
+    "status": "ok",
+    "note": null
+  },
+  {
+    "step": 8,
+    "tool": "submit_brief",
+    "status": "failed checks",
+    "note": "numbers written by the model (only code may write numbers): ['40']"
+  },
+  {
+    "step": 9,
+    "tool": "submit_brief",
+    "status": "ok",
+    "note": null
+  }
+]

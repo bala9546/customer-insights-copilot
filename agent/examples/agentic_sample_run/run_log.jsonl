@@ -1,0 +1,14 @@
+{"time": "2026-12-14T12:15:55", "step": "load and clean", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "44 usable of 47"}
+{"time": "2026-12-14T12:15:55", "step": "agent step 1: profile_data", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent step 2: sample_reviews", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent: propose_codebook", "status": "auto-approved", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "7 themes"}
+{"time": "2026-12-14T12:15:55", "step": "agent step 3: propose_codebook", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "4-5 label and verify", "status": "some labels failed", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "39 verified, 5 failed", "failed": {"R005": ["evidence is not a word-for-word quote from the review"], "R014": ["evidence is not a word-for-word quote from the review"], "R023": ["evidence is not a word-for-word quote from the review"], "R032": ["evidence is not a word-for-word quote from the review"], "R039": ["evidence is not a word-for-word quote from the review"]}}
+{"time": "2026-12-14T12:15:55", "step": "4-5 label and verify (retry 1)", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "44 verified, 0 failed", "failed": {}}
+{"time": "2026-12-14T12:15:55", "step": "agent step 4: label_reviews", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent step 5: compute_metrics", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent step 6: read_theme_reviews", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent step 7: read_theme_reviews", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "agent step 8: submit_brief", "status": "failed checks", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "numbers written by the model (only code may write numbers): ['40']"}
+{"time": "2026-12-14T12:15:55", "step": "agent step 9: submit_brief", "status": "ok", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": null}
+{"time": "2026-12-14T12:15:55", "step": "deliver", "status": "verified", "model": "mock orchestrator (offline, scripted)", "tokens_total": 0, "note": "/home/claude/work/r/20261214-121555/memo.md"}

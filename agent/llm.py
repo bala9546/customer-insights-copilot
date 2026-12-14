@@ -1,4 +1,5 @@
-"""Model layer: Claude, a replay of recorded responses, or an offline mock, all with the same interface.
+"""Model layer: any OpenAI-compatible API (Groq by default), Claude, a replay of recorded
+responses, or an offline mock, all with the same interface.
 
 Every model exposes complete_json(task, system, prompt, context) -> dict.
 Claude reads only `system` and `prompt`; the mock and replay read `context`, so the
@@ -69,6 +70,72 @@ class ClaudeModel(_RealModel):
         text = "".join(block.text for block in message.content if getattr(block, "type", "") == "text")
         return text, message.usage.input_tokens + message.usage.output_tokens
 
+
+# ---------------------------------------------------------------- OpenAI-compatible (Groq and others)
+
+class OpenAICompatModel(_RealModel):
+    """Any OpenAI-compatible chat API. Defaults to Groq's free tier.
+
+    Settings come from environment variables, never from code:
+      LLM_API_KEY  (or GROQ_API_KEY)   the key
+      LLM_BASE_URL  default https://api.groq.com/openai/v1
+      LLM_MODEL     default openai/gpt-oss-120b
+    Uses only the standard library, so no SDK is needed.
+    """
+
+    def __init__(self, model=None):
+        super().__init__()
+        self.key = os.environ.get("LLM_API_KEY") or os.environ.get("GROQ_API_KEY")
+        if not self.key:
+            raise ModelError("Set LLM_API_KEY (a free key from console.groq.com works).")
+        self.base_url = os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+        self.name = model or os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
+
+    def _post(self, payload):
+        import urllib.error
+        import urllib.request
+        request = urllib.request.Request(
+            self.base_url + "/chat/completions", data=json.dumps(payload).encode("utf-8"), method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"})
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")[:300]
+            wait = exc.headers.get("retry-after") if exc.headers else None
+            raise RuntimeError(f"HTTP {exc.code}: {body}" + (f" (retry after {wait}s)" if wait else "")) from exc
+
+    def _call(self, system, prompt):
+        data = self._post({"model": self.name, "temperature": 0, "max_tokens": 8000,
+                           "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]})
+        return data["choices"][0]["message"].get("content") or "", data.get("usage", {}).get("total_tokens", 0)
+
+    def chat(self, messages, tools):
+        """One turn of a tool-using conversation. Returns {content, tool_calls, tokens}."""
+        last = None
+        for attempt in range(self.retries):
+            try:
+                data = self._post({"model": self.name, "temperature": 0, "max_tokens": 4000,
+                                   "messages": messages, "tools": tools, "tool_choice": "auto"})
+                message = data["choices"][0]["message"]
+                calls = []
+                for call in message.get("tool_calls") or []:
+                    raw = call["function"].get("arguments") or "{}"
+                    try:
+                        arguments = json.loads(raw) if isinstance(raw, str) else raw
+                    except json.JSONDecodeError:
+                        arguments = {"_invalid_json": raw[:200]}
+                    calls.append({"id": call["id"], "name": call["function"]["name"], "arguments": arguments})
+                tokens = data.get("usage", {}).get("total_tokens", 0)
+                self.tokens_used += tokens
+                return {"content": message.get("content") or "", "tool_calls": calls, "tokens": tokens}
+            except Exception as exc:  # rate limit, busy server or network
+                last = exc
+                if attempt < self.retries - 1:
+                    wait = min(60, 10 * 2 ** attempt)
+                    print(f"  model busy or rate-limited, retrying in {wait}s ({str(exc)[:80]})")
+                    time.sleep(wait)
+        raise ModelError(f"agent turn failed after {self.retries} attempts: {last}")
 
 
 # ---------------------------------------------------------------- replay
@@ -260,8 +327,10 @@ def get_model(kind, model_name=None, faults=False, replay_dir=None):
         return MockModel(faults=faults)
     if kind == "claude":
         return ClaudeModel(model_name)
+    if kind == "openai":
+        return OpenAICompatModel(model_name)
     if kind == "replay":
         if not replay_dir:
             raise ModelError("--model replay needs --replay-dir pointing at recorded responses.")
         return ReplayModel(replay_dir)
-    raise ModelError(f"Unknown model {kind!r}: use mock, claude or replay.")
+    raise ModelError(f"Unknown model {kind!r}: use mock, openai, claude or replay.")

@@ -357,7 +357,7 @@ def parse_args(argv=None):
     p.add_argument("--data", required=True, help="CSV with at least an id and a text column")
     p.add_argument("--company", default="The client")
     p.add_argument("--question", default="What should we fix first to keep customers?")
-    p.add_argument("--model", choices=["mock", "claude", "replay"], default="mock")
+    p.add_argument("--model", choices=["mock", "openai", "claude", "replay"], default="mock")
     p.add_argument("--replay-dir", default=None, help="Folder of recorded model responses (with --model replay)")
     p.add_argument("--model-name", default=None, help="Override the model name")
     p.add_argument("--auto-approve", action="store_true", help="Skip the human codebook check (demos only)")

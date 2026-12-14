@@ -56,3 +56,16 @@ Every sentence in the memo traces to a review ID, the metrics table, or the clie
 | Coverage | Soft | 85% or more |
 | "Other" share | Soft | 15% or less |
 | Agreement with your gold set | Human | Cohen's kappa 0.6 or more |
+
+## Agentic mode
+
+The orchestrator persona (in `agentic.py`) is the same consultant as the writer persona, with a working method: profile the data, sample, propose a codebook for human approval, label, check coverage, compute metrics, investigate the top issues, then submit the brief.
+
+| Harness rule | Enforced by |
+| --- | --- |
+| Step order (codebook → labels → metrics → brief) | Tools refuse out-of-order calls |
+| Step cap and token budget | Loop stops at 30 steps or the budget |
+| Per-tool caps | 3 codebook proposals, 2 labelling runs, 3 brief submissions |
+| Unknown tools and invalid arguments | Refused with an error the agent can read |
+| Small context | Labelling runs in a sub-agent; only summaries return |
+| Auditability | Every call logged and listed in the memo |
