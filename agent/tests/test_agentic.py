@@ -133,7 +133,75 @@ class Refused(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class ContextTests(unittest.TestCase):
+    def test_compaction_keeps_what_later_steps_need(self):
+        def call(i, name, args):
+            return {"role": "assistant", "content": None, "tool_calls": [
+                {"id": f"c{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}]}
+
+        def result(i, data):
+            return {"role": "tool", "tool_call_id": f"c{i}", "content": json.dumps(data)}
+
+        long = {"reviews": [{"id": str(k), "rating": 1, "text": "x" * 200} for k in range(20)]}
+        metrics = {"themes_ranked": [{"id": "a"}], "issue_theme_ids": ["a"]}
+        msgs = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"},
+                call(1, "sample_reviews", {"n": 20}), result(1, long),
+                call(2, "propose_codebook", {"themes": [{"id": "a", "definition": "d" * 400}]}), result(2, {"approved": True}),
+                call(3, "compute_metrics", {}), result(3, metrics),
+                call(4, "read_theme_reviews", {"theme_id": "a"}), result(4, {"theme_id": "a", "reviews": long["reviews"]}),
+                call(5, "read_theme_reviews", {"theme_id": "b"}), result(5, {"theme_id": "b", "reviews": []})]
+        out = agentic.compact_messages(msgs, keep_last=1)
+        self.assertLess(agentic._approx_tokens(out), agentic._approx_tokens(msgs) / 3)
+        self.assertEqual(json.loads(out[7]["content"]), metrics)  # latest metrics kept whole
+        self.assertEqual(json.loads(out[9]["content"])["theme_id"], "a")
+        self.assertIn("_note", out[4]["tool_calls"][0]["function"]["arguments"])
+        self.assertEqual(out[11], msgs[11])  # newest result untouched
+
+
+class TooLargeOnce(BaseHTTPRequestHandler):
+    calls = 0
+
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        TooLargeOnce.calls += 1
+        self.rfile.read(int(self.headers["Content-Length"]))
+        if TooLargeOnce.calls == 1:
+            body, code = b'{"error":{"message":"Request too large for model on tokens per minute (TPM)"}}', 413
+        else:
+            body = json.dumps({"choices": [{"message": {"role": "assistant", "content": "ok"}}],
+                               "usage": {"total_tokens": 5}}).encode()
+            code = 200
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
 class FatalErrorTests(unittest.TestCase):
+    def test_too_large_is_raised_not_retried(self):
+        import llm
+        server = HTTPServer(("127.0.0.1", 0), TooLargeOnce)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        env = {"LLM_API_KEY": "k", "LLM_BASE_URL": f"http://127.0.0.1:{server.server_port}",
+               "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
+        try:
+            with mock.patch.dict(os.environ, env), mock.patch.object(llm.time, "sleep") as sleep:
+                model = llm.OpenAICompatModel()
+                with self.assertRaises(llm.RequestTooLarge):
+                    model.chat([{"role": "user", "content": "hi"}], [])
+                self.assertEqual(model.chat([{"role": "user", "content": "hi"}], [])["content"], "ok")
+                sleep.assert_not_called()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_retry_uses_provider_hint(self):
+        import llm
+        self.assertEqual(llm._retry_wait(llm.RateLimited("x", 7.2), 0), 8)
+        self.assertEqual(llm._retry_wait(RuntimeError("x"), 1), 20)
+
     def test_refused_request_is_not_retried(self):
         import llm
         server = HTTPServer(("127.0.0.1", 0), Refused)

@@ -68,7 +68,7 @@ Override the model with `--model-name` or the `CLAUDE_MODEL` environment variabl
 - **Order:** no labelling before an approved codebook, no metrics before labels, no brief before metrics.
 - **Limits:** 30 steps, a token budget, and per-tool caps (3 codebook proposals, 2 labelling runs, 3 brief submissions).
 - **Grounding:** the model never writes numbers; quotes must be verbatim; unknown tools and bad arguments are refused.
-- **Small context:** labelling happens in a sub-agent with a fresh prompt, so only summaries reach the orchestrator.
+- **Small context:** labelling happens in a sub-agent with a fresh prompt, so only summaries reach the orchestrator. Older tool results are shrunk automatically to keep each request under about 4,000 tokens (`--context-tokens`); if a provider still says a request is too large, the agent shrinks the conversation and retries once.
 - **Audit trail:** every tool call is logged in `run_log.jsonl` and `agent_trace.json`, and listed under "Agent steps" in the memo.
 
 **Run it offline (scripted orchestrator, no key)**
@@ -93,7 +93,7 @@ python agentic.py --data my_reviews.csv --company "Your company" \
   --question "What should we fix first?" --model openai
 ```
 
-Defaults: `LLM_BASE_URL=https://api.groq.com/openai/v1`, `LLM_MODEL=openai/gpt-oss-120b`. Any OpenAI-compatible API works by changing those two variables. Free-tier limits are small (about 8,000 tokens a minute), so labelling runs in batches of 15 and waits and retries when rate-limited.
+Defaults: `LLM_BASE_URL=https://api.groq.com/openai/v1`, `LLM_MODEL=openai/gpt-oss-120b`. Any OpenAI-compatible API works by changing those two variables. Free-tier limits are small (about 8,000 tokens a minute), so labelling runs in batches of 15, and the agent waits as long as the provider asks when it is rate-limited. A run of about 100 reviews takes roughly 10 to 20 minutes on the free tier.
 
 ## Your CSV
 

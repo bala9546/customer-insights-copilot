@@ -20,6 +20,26 @@ class FatalAPIError(ModelError):
     """A request the provider will never accept (bad key, blocked, wrong URL): do not retry."""
 
 
+class RequestTooLarge(ModelError):
+    """The request is bigger than the provider allows in one call; the caller must send less."""
+
+
+class RateLimited(RuntimeError):
+    """Too many requests or tokens per minute; `wait` is the provider's suggested pause in seconds."""
+
+    def __init__(self, message, wait=None):
+        super().__init__(message)
+        self.wait = wait
+
+
+def _retry_wait(exc, attempt):
+    """Seconds to wait before retrying: the provider's hint when it gives one, else backoff."""
+    hinted = getattr(exc, "wait", None)
+    if hinted:
+        return min(60, max(2, round(hinted + 1)))
+    return min(60, 10 * 2 ** attempt)  # 10, 20, 40, 60 seconds
+
+
 def parse_json(text):
     """Pull the JSON object out of a model reply, tolerating code fences."""
     text = re.sub(r"^```(?:json)?|```$", "", (text or "").strip(), flags=re.M).strip()
@@ -45,15 +65,15 @@ class _RealModel:
                 text, tokens = self._call(system, prompt)
                 self.tokens_used += tokens
                 return parse_json(text)
-            except FatalAPIError:
+            except (FatalAPIError, RequestTooLarge):
                 raise
             except ModelError as exc:  # bad JSON: ask again
                 last = exc
-            except Exception as exc:  # rate limit (429), busy (503) or network: wait longer each time
+            except Exception as exc:  # rate limit (429), busy (503) or network
                 last = exc
                 if attempt < self.retries - 1:
-                    wait = min(60, 10 * 2 ** attempt)  # 10, 20, 40, 60 seconds
-                    print(f"  model busy or rate-limited, retrying in {wait}s ({str(exc)[:60]})")
+                    wait = _retry_wait(exc, attempt)
+                    print(f"  rate-limited or busy, waiting {wait}s")
                     time.sleep(wait)
         raise ModelError(f"{task} failed after {self.retries} attempts: {last}")
 
@@ -124,11 +144,24 @@ class OpenAICompatModel(_RealModel):
                 hint = {401: "check LLM_API_KEY", 403: "the request was refused; check the key, LLM_BASE_URL and network",
                         404: "check LLM_BASE_URL and LLM_MODEL", 400: "the provider rejected the request"}[exc.code]
                 raise FatalAPIError(f"HTTP {exc.code} ({hint}): {body}") from exc
-            wait = exc.headers.get("retry-after") if exc.headers else None
-            raise RuntimeError(f"HTTP {exc.code}: {body}" + (f" (retry after {wait}s)" if wait else "")) from exc
+            if exc.code == 413 or "request too large" in body.lower():
+                raise RequestTooLarge(f"HTTP {exc.code}: request too large for this model's limits: {body}") from exc
+            wait = None
+            try:
+                wait = float(exc.headers.get("retry-after")) if exc.headers and exc.headers.get("retry-after") else None
+            except ValueError:
+                pass
+            if wait is None:
+                match = re.search(r"try again in ([0-9.]+)(ms|s)", body)
+                if match:
+                    wait = float(match.group(1)) / (1000 if match.group(2) == "ms" else 1)
+            if exc.code == 429:
+                raise RateLimited(f"HTTP 429: {body}", wait) from exc
+            raise RuntimeError(f"HTTP {exc.code}: {body}") from exc
 
     def _call(self, system, prompt):
-        data = self._post({"model": self.name, "temperature": 0, "max_tokens": 8000,
+        # Output limit kept small: free tiers count it towards the per-minute token limit.
+        data = self._post({"model": self.name, "temperature": 0, "max_tokens": 4000,
                            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]})
         return data["choices"][0]["message"].get("content") or "", data.get("usage", {}).get("total_tokens", 0)
 
@@ -137,7 +170,7 @@ class OpenAICompatModel(_RealModel):
         last = None
         for attempt in range(self.retries):
             try:
-                data = self._post({"model": self.name, "temperature": 0, "max_tokens": 4000,
+                data = self._post({"model": self.name, "temperature": 0, "max_tokens": 2500,
                                    "messages": messages, "tools": tools, "tool_choice": "auto"})
                 message = data["choices"][0]["message"]
                 calls = []
@@ -151,13 +184,13 @@ class OpenAICompatModel(_RealModel):
                 tokens = data.get("usage", {}).get("total_tokens", 0)
                 self.tokens_used += tokens
                 return {"content": message.get("content") or "", "tool_calls": calls, "tokens": tokens}
-            except FatalAPIError:
+            except (FatalAPIError, RequestTooLarge):
                 raise
             except Exception as exc:  # rate limit, busy server or network
                 last = exc
                 if attempt < self.retries - 1:
-                    wait = min(60, 10 * 2 ** attempt)
-                    print(f"  model busy or rate-limited, retrying in {wait}s ({str(exc)[:80]})")
+                    wait = _retry_wait(exc, attempt)
+                    print(f"  rate-limited or busy, waiting {wait}s")
                     time.sleep(wait)
         raise ModelError(f"agent turn failed after {self.retries} attempts: {last}")
 

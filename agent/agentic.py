@@ -26,7 +26,7 @@ from pathlib import Path
 
 from agent import (MAX_RETRIES, RunLog, StopRun, ask_human, build_eval, label_all, render_memo, save,
                    words_for, write_metrics_csv)
-from llm import MOCK_THEMES, MockModel, ModelError, OpenAICompatModel
+from llm import MOCK_THEMES, MockModel, ModelError, OpenAICompatModel, RequestTooLarge
 from tools import (NUMBER, QualityGateError, aggregate, check_brief, load_reviews, sample_reviews, score,
                    search_reviews, validate_codebook)
 
@@ -52,7 +52,7 @@ TOOLS = [
     {"name": "profile_data", "description": "Data quality report: usable reviews, what was removed, which columns exist.",
      "parameters": {"type": "object", "properties": {}}},
     {"name": "sample_reviews", "description": "A fixed random sample of reviews (id, rating, text), or reviews matching a query.",
-     "parameters": {"type": "object", "properties": {"n": {"type": "integer", "description": "10 to 40"},
+     "parameters": {"type": "object", "properties": {"n": {"type": "integer", "description": "5 to 30"},
                                                      "query": {"type": "string"}}}},
     {"name": "search_reviews", "description": "Keyword search over all reviews, optionally inside one theme. Use it to investigate causes.",
      "parameters": {"type": "object", "required": ["query"],
@@ -86,7 +86,7 @@ TOOL_SPECS = [{"type": "function", "function": t} for t in TOOLS]
 CALL_LIMITS = {"propose_codebook": 3, "label_reviews": 2, "submit_brief": MAX_RETRIES + 1, "compute_metrics": 3}
 
 
-def _short(review, chars=280):
+def _short(review, chars=200):
     return {"id": review["id"], "rating": review["rating"], "text": review["text"][:chars]}
 
 
@@ -130,8 +130,8 @@ class Workspace:
                 "has_date": q["has_date"], "date_range": q["date_range"],
                 "rating_counts": {str(s): sum(1 for x in ratings if round(x) == s) for s in range(1, 6)}}
 
-    def tool_sample_reviews(self, n=30, query=None):
-        n = max(5, min(40, int(n)))
+    def tool_sample_reviews(self, n=20, query=None):
+        n = max(5, min(30, int(n)))
         picked = search_reviews(self.reviews, query, n) if query else sample_reviews(self.reviews, n)
         return {"reviews": [_short(r) for r in picked]}
 
@@ -230,6 +230,71 @@ class Workspace:
         return {"passed": True, "warnings": self.soft}
 
 
+# ---------------------------------------------------------------- context management
+
+def _approx_tokens(messages):
+    return len(json.dumps(messages, ensure_ascii=False)) // 4
+
+
+def _shrink(name, result, latest_metrics):
+    """A smaller version of an old tool result that keeps what later steps still need."""
+    if "error" in result:
+        return {"error": result["error"][:200]}
+    if name == "sample_reviews":
+        return {"note": "Earlier sample; texts removed to save space.", "reviews_shown": len(result.get("reviews", []))}
+    if name == "search_reviews":
+        return {"query": result.get("query"),
+                "matches": [{"id": m["id"], "text": m["text"][:90]} for m in result.get("matches", [])[:4]]}
+    if name == "read_theme_reviews":
+        return {"theme_id": result.get("theme_id"),
+                "evidence": [r.get("evidence", "")[:120] for r in result.get("reviews", [])[:4]]}
+    if name == "label_reviews":
+        return {k: v for k, v in result.items() if k != "examples_labelled_other"}
+    if name == "compute_metrics" and not latest_metrics:
+        return {"note": "Superseded by a later compute_metrics result."}
+    return result
+
+
+def compact_messages(messages, keep_last=2):
+    """Keep the conversation small enough for free-tier limits.
+
+    The newest `keep_last` tool results stay whole; older ones are shrunk, and the
+    arguments of older tool calls are replaced by a short note. The latest
+    compute_metrics result is always kept, because the brief is written from it.
+    """
+    names = {c["id"]: c["function"]["name"] for m in messages if m["role"] == "assistant"
+             for c in m.get("tool_calls") or []}
+    tool_idx = [i for i, m in enumerate(messages) if m["role"] == "tool"]
+    recent = set(tool_idx[-keep_last:]) if keep_last else set()
+    metric_idx = [i for i in tool_idx if names.get(messages[i]["tool_call_id"]) == "compute_metrics"]
+    latest_metric = metric_idx[-1] if metric_idx else None
+    recent_calls = {messages[i]["tool_call_id"] for i in recent}
+    out = []
+    for i, m in enumerate(messages):
+        if m["role"] == "tool" and i not in recent:
+            name = names.get(m["tool_call_id"], "")
+            shrunk = _shrink(name, json.loads(m["content"]), i == latest_metric)
+            m = {**m, "content": json.dumps(shrunk, ensure_ascii=False)}
+        elif m["role"] == "assistant" and m.get("tool_calls"):
+            calls = []
+            for c in m["tool_calls"]:
+                if c["id"] not in recent_calls and len(c["function"]["arguments"]) > 200:
+                    c = {**c, "function": {**c["function"], "arguments": json.dumps({"_note": "arguments omitted to save space"})}}
+                calls.append(c)
+            m = {**m, "tool_calls": calls}
+        out.append(m)
+    return out
+
+
+def fit_context(messages, limit):
+    """Shrink older results step by step until the conversation fits the token limit."""
+    for keep in (2, 1, 0):
+        compacted = compact_messages(messages, keep)
+        if _approx_tokens(compacted) <= limit:
+            return compacted
+    return compacted
+
+
 # ---------------------------------------------------------------- offline orchestrator
 
 class MockAgent:
@@ -258,7 +323,7 @@ class MockAgent:
         if not done:
             return self._call("profile_data")
         if names == ["profile_data"]:
-            return self._call("sample_reviews", n=30)
+            return self._call("sample_reviews", n=20)
         if "propose_codebook" not in names:
             themes = [{"id": i, "name": n, "definition": d, "effort": e, "effort_reason": r}
                       for i, n, d, e, r, _ in MOCK_THEMES]
@@ -307,7 +372,13 @@ def run_agent(args):
         if orchestrator.tokens_used + labeller.tokens_used * (labeller is not orchestrator) > args.max_tokens:
             log.write("agent", "stopped", note="token budget reached")
             break
-        turn = orchestrator.chat(messages, TOOL_SPECS)
+        messages = fit_context(messages, args.context_tokens)
+        try:
+            turn = orchestrator.chat(messages, TOOL_SPECS)
+        except RequestTooLarge:
+            log.write(f"agent step {step}", "request too large", note="shrinking the conversation and retrying once")
+            messages = compact_messages(messages, keep_last=0)
+            turn = orchestrator.chat(messages, TOOL_SPECS)
         if not turn["tool_calls"]:
             nudges += 1
             log.write(f"agent step {step}", "no tool call", note=turn["content"][:120])
@@ -358,6 +429,8 @@ def parse_args(argv=None):
     p.add_argument("--min-reviews", type=int, default=30)
     p.add_argument("--batch-size", type=int, default=15, help="Reviews per labelling call (small for free-tier limits)")
     p.add_argument("--max-steps", type=int, default=30)
+    p.add_argument("--context-tokens", type=int, default=4000,
+                   help="Keep the agent's conversation under about this many tokens (free tiers allow about 8,000 a minute)")
     p.add_argument("--max-tokens", type=int, default=180_000, help="Token budget (Groq free tier allows about 200K a day)")
     p.add_argument("--runs-dir", default="runs")
     p.add_argument("--mock-faults", action="store_true")
