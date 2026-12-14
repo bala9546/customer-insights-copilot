@@ -414,3 +414,42 @@ def unverified_quotes(metrics, reviews_by_id):
             if not review or normalize(e["quote"]) not in normalize(review["text"]):
                 bad.append(e["review_id"])
     return bad
+
+
+# ---------------------------------------------------------------- retrieval
+
+STOPWORDS = set("""a an the and or but if of to in on at for with from by is are was were be been it its this that
+these those i me my we our you your he she they them their not no so very too just can could would should
+do does did have has had am as app""".split())
+
+
+def _tokens(text):
+    return [w for w in re.findall(r"[a-z0-9]+", normalize(text)) if w not in STOPWORDS and len(w) > 1]
+
+
+def search_reviews(reviews, query, limit=10, only_ids=None):
+    """Keyword retrieval (BM25). Returns the reviews most relevant to the query, best first.
+
+    The first step towards RAG: the agent can pull the reviews behind a question
+    without reading the whole dataset.
+    """
+    pool = [r for r in reviews if only_ids is None or r["id"] in only_ids]
+    docs = [_tokens(r["text"]) for r in pool]
+    terms = set(_tokens(query))
+    if not pool or not terms:
+        return []
+    n, avg = len(docs), sum(len(d) for d in docs) / len(docs) or 1
+    df = {t: sum(t in d for d in docs) for t in terms}
+    k1, b = 1.5, 0.75
+    scored = []
+    for review, doc in zip(pool, docs):
+        score_ = 0.0
+        for t in terms:
+            tf = doc.count(t)
+            if tf:
+                idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
+                score_ += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len(doc) / avg))
+        if score_ > 0:
+            scored.append((score_, review))
+    scored.sort(key=lambda x: -x[0])
+    return [r for _, r in scored[:limit]]

@@ -4,7 +4,7 @@ An AI tool that turns raw customer feedback into an answer-first, consulting-sty
 
 **Live demo:** https://bala9546.github.io/customer-insights-copilot/ (opens on the real-data results, with a light/dark theme switch; no API key needed)
 
-**Agent version (Python):** see [agent/README.md](agent/README.md). Runs offline in mock mode, replays recorded model responses, or calls Claude with your own key.
+**Agent version (Python):** see [agent/README.md](agent/README.md). Two modes: a fixed 9-step pipeline, and an agentic mode where the model chooses its own steps with tools inside the same guardrails. Runs offline, or live for free on Groq's API.
 
 ## Tested on real data
 Two runs with the Python agent on **250 real Google Play reviews each** (India, English, 3–4 Nov 2026). Explore both on the live site, or read the memos: [WhatsApp](agent/examples/whatsapp_run/memo.md) · [Swiggy](agent/examples/swiggy_run/memo.md).
@@ -19,12 +19,12 @@ Two runs with the Python agent on **250 real Google Play reviews each** (India, 
 | Hard checks passed | 7 of 7 | 7 of 7 |
 | Soft checks below target | Coverage 82% (many reviews are names or single words) | Sample size 99 (just under 100) |
 
-**What the runs taught me**
+**Findings**
 - **WhatsApp:** many locked-out users still give five stars while pleading for their account back, so a rating-based impact score understates lockouts. A human reviewer should weigh them higher than the score suggests.
 - **Swiggy:** all 5 reviewers who say they are leaving also complain about support, refunds or the chatbot. Fixing what happens after a failed order matters more than the failure itself.
-- **The data improved the agent:** most short reviews are repeats like "good", which first tripped the duplicate check and stopped the Swiggy run. The cleaner now removes short reviews before counting duplicates.
+- **Data quality:** most short reviews are repeats like "good", which first tripped the duplicate check and stopped the Swiggy run. The cleaner now removes short reviews before counting duplicates.
 
-**How the runs were produced:** the model steps (theme list, labels, brief) were done by Claude Opus 5.5 in a chat session, recorded, and replayed through the agent (`--model replay`). Every count, interval, quote check and priority score was computed by the agent's code. The raw reviews and per-review labels are not republished.
+**Method:** the model steps (theme list, labels, brief) were run with Claude Opus 5.5, recorded, and replayed through the agent (`--model replay`). Every count, interval, quote check and priority score was computed by the agent's code. The raw reviews and per-review labels are not republished.
 
 ## The problem
 Feedback arrives as hundreds of unstructured reviews, tickets and comments. A manager or consultant must turn it into a decision, and an AI summary is useless if it cannot be checked ("users are unhappy" with no source).
@@ -53,8 +53,5 @@ Feedback arrives as hundreds of unstructured reviews, tickets and comments. A ma
 - Small samples give directional results only.
 - The web app's Live mode calls the API from the browser with your own key (kept in memory, never stored). The Python agent is the safer route for real data.
 
-## How it was built
-Built with AI assistance under my direction: I chose the problem, set the requirements (consulting-style output, source-cited claims, automated evals), reviewed the outputs and shipped the project. Claude wrote the code.
-
 ## Roadmap
-Review samples spanning several weeks (to measure trends), a live-model run to compare against these replays, my own 50-review gold-set check, CSV upload in the web app.
+Review samples spanning several weeks (to measure trends), a live-model run to compare against these replays, a 50-review human gold-set check, CSV upload in the web app.
