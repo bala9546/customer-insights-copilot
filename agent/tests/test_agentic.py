@@ -87,6 +87,22 @@ class GuardTests(unittest.TestCase):
             self.assertTrue(self.ws.run("propose_codebook", {"themes": themes})["approved"])
         self.assertIn("limit", self.ws.run("propose_codebook", {"themes": themes})["error"])
 
+    def test_revised_codebook_can_be_relabelled(self):
+        themes = [{"id": f"t{i}", "name": f"T{i}", "definition": "d", "effort": 2} for i in range(4)]
+        self.ws.run("propose_codebook", {"themes": themes})
+        self.assertNotIn("error", self.ws.run("label_reviews", {}))
+        self.assertIn("already labelled", self.ws.run("label_reviews", {})["error"])
+        self.assertTrue(self.ws.run("propose_codebook", {"themes": themes})["approved"])
+        self.assertIn("label_reviews", self.ws.run("compute_metrics", {})["error"])
+        self.assertNotIn("error", self.ws.run("label_reviews", {}))  # a new codebook may be labelled again
+        self.assertNotIn("error", self.ws.run("compute_metrics", {}))
+
+    def test_refused_calls_do_not_use_up_limits(self):
+        brief = {"headline": "x", "summary": "y", "themes": []}
+        for _ in range(5):
+            self.assertIn("No metrics", self.ws.run("submit_brief", brief)["error"])
+        self.assertEqual(self.ws.calls.get("submit_brief", 0), 0)
+
     def test_search(self):
         reviews, _ = load_reviews(SAMPLE)
         top = search_reviews(reviews, "otp sign up", 3)
@@ -103,6 +119,26 @@ class AgentRunTests(unittest.TestCase):
             self.assertEqual(tools.count("submit_brief"), 2)  # first attempt rejected, second passes
             self.assertEqual(result["trace"][-1]["status"], "ok")
             self.assertIn("## Agent steps", (result["run_dir"] / "memo.md").read_text(encoding="utf-8"))
+
+    def test_stuck_agent_gets_a_hint_then_stops(self):
+        class Stuck:
+            name, tokens_used = "stuck", 0
+
+            def __init__(self):
+                self.n, self.saw_hint = 0, False
+
+            def chat(self, messages, tools):
+                self.n += 1
+                self.saw_hint |= any(m["role"] == "user" and "failed with" in m["content"] for m in messages)
+                return {"content": "", "tokens": 0, "tool_calls": [
+                    {"id": f"c{self.n}", "name": "compute_metrics", "arguments": {}}]}
+
+        stuck = Stuck()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(agentic, "MockAgent", lambda faults=False: stuck):
+            with self.assertRaises(agentic.StopRun):
+                agentic.run_agent(make_args(tmp))
+        self.assertTrue(stuck.saw_hint)
+        self.assertLessEqual(stuck.n, agentic.REPEAT_STOP)
 
     def test_agent_over_http_tool_calling(self):
         server = HTTPServer(("127.0.0.1", 0), FakeOpenAI)
