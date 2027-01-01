@@ -36,7 +36,8 @@ MISSION: Answer the client's question from the customer reviews, so a business l
 
 HOW TO WORK:
 - Start with profile_data. Read a sample with sample_reviews before proposing themes.
-- propose_codebook: 5 to 8 mutually exclusive themes. A human must approve them before labelling.
+- propose_codebook: 5 to 8 mutually exclusive themes, including one for what customers like if the reviews contain praise. A human must approve them before labelling.
+- After a new codebook is approved, call label_reviews again before compute_metrics.
 - label_reviews labels every review and verifies each label in code. If coverage is below 85% or "other" is above 15%, look at the unlabelled examples and propose a better codebook once.
 - compute_metrics gives the numbers. Before writing causes, investigate the top issues with read_theme_reviews or search_reviews.
 - Finish by calling submit_brief. If it fails its checks, fix exactly what it reports and submit again.
@@ -83,7 +84,10 @@ TOOLS = [
          "follow_up_question": {"type": "string"}}}},
 ]
 TOOL_SPECS = [{"type": "function", "function": t} for t in TOOLS]
-CALL_LIMITS = {"propose_codebook": 3, "label_reviews": 2, "submit_brief": MAX_RETRIES + 1, "compute_metrics": 3}
+# Limits count only calls that did real work: a refused call (an "error") never uses one up.
+# Labelling is limited by codebooks: each approved codebook may be labelled once.
+CALL_LIMITS = {"propose_codebook": 3, "submit_brief": MAX_RETRIES + 1}
+REPEAT_HINT, REPEAT_STOP = 2, 4  # identical failing calls in a row: hint, then stop
 
 
 def _short(review, chars=200):
@@ -100,6 +104,7 @@ class Workspace:
         self.codebook = self.labels = self.label_report = self.metrics = None
         self.brief, self.hard, self.soft, self.done = None, [], [], False
         self.calls = {}
+        self.codebook_version = self.labelled_version = 0
 
     def run(self, name, arguments):
         """Execute one tool call. Returns a JSON-safe dict; problems come back as {'error': ...}."""
@@ -108,11 +113,13 @@ class Workspace:
             return {"error": f"Unknown tool {name!r}."}
         if not isinstance(arguments, dict) or "_invalid_json" in arguments:
             return {"error": "Arguments were not valid JSON. Call the tool again with valid JSON."}
-        self.calls[name] = self.calls.get(name, 0) + 1
-        if name in CALL_LIMITS and self.calls[name] > CALL_LIMITS[name]:
-            return {"error": f"{name} has reached its limit of {CALL_LIMITS[name]} calls."}
+        if name in CALL_LIMITS and self.calls.get(name, 0) >= CALL_LIMITS[name]:
+            return {"error": f"{name} has reached its limit of {CALL_LIMITS[name]} calls. Continue with what you have."}
         try:
-            return handler(**arguments)
+            result = handler(**arguments)
+            if "error" not in result:
+                self.calls[name] = self.calls.get(name, 0) + 1
+            return result
         except TypeError as exc:
             return {"error": f"Bad arguments for {name}: {exc}"}
         except StopRun:
@@ -161,14 +168,19 @@ class Workspace:
         if decision == "reject":
             return {"approved": False, "human_feedback": feedback or "Rejected without a reason."}
         self.codebook, self.labels, self.metrics = codebook, None, None
-        return {"approved": True, "themes": [t["id"] for t in codebook["themes"]]}
+        self.codebook_version += 1
+        return {"approved": True, "themes": [t["id"] for t in codebook["themes"]],
+                "next": "Call label_reviews to label every review with this codebook."}
 
     # -- labelling by a sub-agent, verified in code
     def tool_label_reviews(self):
         if not self.codebook:
             return {"error": "No approved codebook. Call propose_codebook first."}
+        if self.labelled_version == self.codebook_version:
+            return {"error": "The reviews are already labelled with the current codebook. Call compute_metrics next."}
         self.labels, self.label_report = label_all(self.labeller, self.reviews, self.codebook, self.args, self.log)
         save(self.run_dir / "labels.json", list(self.labels.values()))
+        self.labelled_version = self.codebook_version
         counts = {t["id"]: 0 for t in self.codebook["themes"]}
         for lab in self.labels.values():
             for t in lab["themes"]:
@@ -182,9 +194,16 @@ class Workspace:
                 "examples_labelled_other": [_short(self.by_id[rid], 160) for rid in other_only[:6]]}
 
     # -- numbers, computed in code
-    def tool_compute_metrics(self):
+    def _need_labels(self):
+        if not self.codebook:
+            return {"error": "No approved codebook. Call propose_codebook first."}
         if not self.labels:
-            return {"error": "No labels yet. Call label_reviews first."}
+            return {"error": "The current codebook has no labels yet. Call label_reviews first."}
+        return None
+
+    def tool_compute_metrics(self):
+        if self._need_labels():
+            return self._need_labels()
         self.metrics = score(aggregate(self.reviews, self.labels, self.codebook, self.quality["has_rating"],
                                        self.quality["has_date"]), self.quality["has_rating"])
         save(self.run_dir / "metrics.json", self.metrics)
@@ -203,8 +222,8 @@ class Workspace:
                 "issue_theme_ids": [t["id"] for t in self.metrics["themes"] if t["type"] == "Issue" and t["mentions"]]}
 
     def tool_read_theme_reviews(self, theme_id, limit=8):
-        if not self.labels:
-            return {"error": "No labels yet. Call label_reviews first."}
+        if self._need_labels():
+            return self._need_labels()
         members = [self.by_id[rid] for rid, lab in self.labels.items() if theme_id in lab["themes"]]
         if not members:
             return {"error": f"No reviews in theme {theme_id!r}."}
@@ -224,7 +243,7 @@ class Workspace:
         self.brief = brief
         save(self.run_dir / "brief.json", brief)
         if self.hard:
-            left = CALL_LIMITS["submit_brief"] - self.calls["submit_brief"]
+            left = CALL_LIMITS["submit_brief"] - self.calls.get("submit_brief", 0) - 1
             return {"passed": False, "problems": self.hard, "attempts_left": left}
         self.done = True
         return {"passed": True, "warnings": self.soft}
@@ -367,7 +386,7 @@ def run_agent(args):
     messages = [{"role": "system", "content": ORCHESTRATOR_PERSONA},
                 {"role": "user", "content": f"Client: {args.company}\nClient question: {args.question}\n"
                                             "Run the analysis with your tools and finish with submit_brief."}]
-    trace, nudges = [], 0
+    trace, nudges, repeats, last_failure = [], 0, 0, None
     for step in range(1, args.max_steps + 1):
         if orchestrator.tokens_used + labeller.tokens_used * (labeller is not orchestrator) > args.max_tokens:
             log.write("agent", "stopped", note="token budget reached")
@@ -399,8 +418,18 @@ def run_agent(args):
             log.write(f"agent step {step}: {call['name']}", status, note=summary)
             messages.append({"role": "tool", "tool_call_id": call["id"],
                              "content": json.dumps(result, ensure_ascii=False)})
+            failure = (call["name"], result["error"]) if "error" in result else None
+            repeats = repeats + 1 if failure and failure == last_failure else (1 if failure else 0)
+            last_failure = failure
         if ws.done:
             break
+        if repeats >= REPEAT_STOP:
+            log.write("agent", "stopped", note=f"the same failing call was repeated {repeats} times")
+            break
+        if repeats >= REPEAT_HINT:
+            messages.append({"role": "user", "content":
+                             f"Your last {repeats} calls to {last_failure[0]} failed with: {last_failure[1]} "
+                             "Do what that message says, or call a different tool. Repeating it will end the run."})
 
     save(run_dir / "agent_trace.json", trace)
     if not ws.metrics or not ws.brief:
@@ -428,7 +457,7 @@ def parse_args(argv=None):
     p.add_argument("--auto-approve", action="store_true", help="Skip the human codebook check (demos only)")
     p.add_argument("--min-reviews", type=int, default=30)
     p.add_argument("--batch-size", type=int, default=15, help="Reviews per labelling call (small for free-tier limits)")
-    p.add_argument("--max-steps", type=int, default=30)
+    p.add_argument("--max-steps", type=int, default=40)
     p.add_argument("--context-tokens", type=int, default=4000,
                    help="Keep the agent's conversation under about this many tokens (free tiers allow about 8,000 a minute)")
     p.add_argument("--max-tokens", type=int, default=180_000, help="Token budget (Groq free tier allows about 200K a day)")

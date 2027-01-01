@@ -64,8 +64,9 @@ The orchestrator persona (in `agentic.py`) is the same consultant as the writer 
 | Harness rule | Enforced by |
 | --- | --- |
 | Step order (codebook → labels → metrics → brief) | Tools refuse out-of-order calls |
-| Step cap and token budget | Loop stops at 30 steps or the budget |
-| Per-tool caps | 3 codebook proposals, 2 labelling runs, 3 brief submissions |
+| Step cap and token budget | Loop stops at 40 steps or the budget |
+| Per-tool caps | 3 codebook proposals (each approved one labelled once), 3 brief submissions; refused calls don't count |
+| Stuck detection | The same failing call twice gets a hint; four times stops the run |
 | Unknown tools and invalid arguments | Refused with an error the agent can read |
 | Small context | Labelling runs in a sub-agent; only summaries return |
 | Auditability | Every call logged and listed in the memo |

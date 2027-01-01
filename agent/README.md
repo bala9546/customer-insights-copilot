@@ -66,7 +66,7 @@ Override the model with `--model-name` or the `CLAUDE_MODEL` environment variabl
 **What the harness enforces**
 
 - **Order:** no labelling before an approved codebook, no metrics before labels, no brief before metrics.
-- **Limits:** 30 steps, a token budget, and per-tool caps (3 codebook proposals, 2 labelling runs, 3 brief submissions).
+- **Limits:** 40 steps, a token budget, up to 3 codebook proposals (each approved one can be labelled once) and 3 brief submissions. Refused calls never use up a limit; if the agent repeats the same failing call, it gets a hint, and the run stops after 4 repeats.
 - **Grounding:** the model never writes numbers; quotes must be verbatim; unknown tools and bad arguments are refused.
 - **Small context:** labelling happens in a sub-agent with a fresh prompt, so only summaries reach the orchestrator. Older tool results are shrunk automatically to keep each request under about 4,000 tokens (`--context-tokens`); if a provider still says a request is too large, the agent shrinks the conversation and retries once.
 - **Audit trail:** every tool call is logged in `run_log.jsonl` and `agent_trace.json`, and listed under "Agent steps" in the memo.
