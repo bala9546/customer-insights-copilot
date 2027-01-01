@@ -1,0 +1,55 @@
+{
+  "headline": "Elevate support and delivery to keep Swiggy customers loyal",
+  "summary": "Recent feedback shows a strong concentration of very low ratings tied to unhelpful customer support interactions and incomplete or delayed order fulfillment. These issues appear frequently and are described as severe, with several reviewers saying they would abandon the service. Smaller but still notable clusters of complaints involve mismatched pricing, frustrating refund or cancellation handling, and occasional app technical glitches. On the brighter side, a sizable share of reviewers praise the overall experience, describing the service as good and enjoyable.",
+  "themes": [
+    {
+      "action": "Build a fast track support channel, train agents on empathy and accurate resolution, and introduce a clear escalation path with guaranteed response times",
+      "business_impact": "Likely to reduce churn intent, lift overall satisfaction and improve net promoter score",
+      "id": "t1",
+      "kpi": "Support satisfaction score and reduction in negative support mentions",
+      "owner": "Customer Support Team",
+      "root_cause_hypothesis": "Support agents may lack clear guidelines and authority, leading to delayed or incorrect resolutions"
+    },
+    {
+      "action": "Strengthen partner delivery monitoring, enforce stricter delivery time service level agreements, and create a real time order status dashboard for customers",
+      "business_impact": "May curb order abandonment, increase repeat purchase frequency and protect brand reputation",
+      "id": "t2",
+      "kpi": "On time delivery rate and percentage of orders completed in full",
+      "owner": "Operations and Logistics Team",
+      "root_cause_hypothesis": "Gaps in partner accountability and limited visibility into order progress cause missed or partial deliveries"
+    },
+    {
+      "action": "Conduct a price audit to align listed prices with actual charges, and add transparent surcharge explanations at checkout",
+      "business_impact": "Expected to improve perceived value, lower complaint volume and support tickets related to pricing",
+      "id": "t3",
+      "kpi": "Incidence of pricing related complaints and average rating for price fairness",
+      "owner": "Product and Pricing Team",
+      "root_cause_hypothesis": "Inconsistent price updates and hidden fees create confusion and distrust"
+    },
+    {
+      "action": "Simplify the refund workflow, shorten processing time, and communicate status updates automatically to users",
+      "business_impact": "Likely to restore confidence after a bad experience, reducing negative sentiment and potential churn",
+      "id": "t5",
+      "kpi": "Refund completion time and refund related complaint rate",
+      "owner": "Finance and Customer Care Team",
+      "root_cause_hypothesis": "Complex opaque refund procedures and delayed payouts frustrate customers"
+    },
+    {
+      "action": "Prioritise fixing cart opening bugs, improve app stability on all platforms, and run regular usability testing before releases",
+      "business_impact": "May prevent loss of orders at the critical checkout stage and lift overall app rating",
+      "id": "t4",
+      "kpi": "Crash free sessions and cart completion rate",
+      "owner": "Engineering and Product Team",
+      "root_cause_hypothesis": "Under tested releases and fragmented device support lead to occasional crashes and navigation problems"
+    },
+    {
+      "action": "Capture recurring praise themes, amplify them in marketing, and use them to train frontline staff on what works well",
+      "business_impact": "Reinforces brand advocates, boosts word of mouth referrals and overall brand sentiment",
+      "id": "t6",
+      "kpi": "Share of positive mentions and net promoter score uplift",
+      "owner": "Marketing and Customer Experience Team",
+      "root_cause_hypothesis": "Existing strengths are not being systematically leveraged for brand building"
+    }
+  ],
+  "follow_up_question": ""
+}

@@ -1,0 +1,320 @@
+{
+  "n": 99,
+  "overall_rating": 2.313131313131313,
+  "sentiment": {
+    "mixed": 1,
+    "negative": 67,
+    "positive": 31
+  },
+  "churn_ids": [
+    "f857548a-ce9c-47c6-bb02-bd4394f64023",
+    "7bd26cab-8c2b-4465-8b71-515782078507",
+    "41fd9507-ec12-4133-86b1-86782dd40dee",
+    "70d79119-0bf5-464e-af32-56a536a8a9fe",
+    "a6243eb6-2c7c-43d3-931f-22e46161a521",
+    "556187ad-42a1-427c-a3b3-28589ed1cc06"
+  ],
+  "themes": [
+    {
+      "id": "t1",
+      "name": "Customer Support Experience",
+      "mentions": 21,
+      "share": 0.21212121212121213,
+      "ci_low": 0.14313429916193274,
+      "ci_high": 0.302615280774591,
+      "avg_rating": 1.0,
+      "rating_gap": -1.3131313131313131,
+      "churn_mentions": 3,
+      "churn_share": 0.14285714285714285,
+      "trend": null,
+      "type": "Issue",
+      "review_ids": [
+        "f857548a-ce9c-47c6-bb02-bd4394f64023",
+        "3b080ec6-67ff-466b-94d1-7e1b7e37a0fd",
+        "e9c190fe-8f54-49d3-8cec-105b7b61848b",
+        "a9705ac6-bea6-4c91-a666-6db6bfb643b1",
+        "592084d6-f3b7-4ce6-8106-5e7a1ea0e619",
+        "0fab0232-4723-4531-a4e4-a01fe9447a21",
+        "eb8e7a4a-d402-49e5-8690-a9414b475e92",
+        "37a593d1-1244-4aa7-a59d-2182de3c177a",
+        "a650e5ca-2a77-4522-8073-e11a2f900587",
+        "42f86acf-6630-41fc-8eb1-3ea42f3881fc",
+        "d7eea146-b1c6-4d40-a629-fbb02d5791fc",
+        "41fd9507-ec12-4133-86b1-86782dd40dee",
+        "1383f042-b2d5-4214-9e8a-69bb62c2cb6e",
+        "a6243eb6-2c7c-43d3-931f-22e46161a521",
+        "ae01e17b-08e6-4e4d-a668-22e6f2556163",
+        "5422f138-6b1b-4d13-8164-9e6038595295",
+        "d61ae302-b8a3-4c57-9657-5d2848349784",
+        "5800bf41-50ac-4af2-9762-2753c78aab03",
+        "9bc68eaf-04fd-4926-a902-1c689a419d5e",
+        "487ba1cb-f5bb-40fe-979b-b92dd5d0a91d",
+        "ec7e0dd1-0eb7-4533-88f4-6774a19e1a90"
+      ],
+      "evidence": [
+        {
+          "review_id": "f857548a-ce9c-47c6-bb02-bd4394f64023",
+          "quote": "poor customer support when the food is not delivered"
+        },
+        {
+          "review_id": "41fd9507-ec12-4133-86b1-86782dd40dee",
+          "quote": "I have uninstalled the app!!"
+        }
+      ],
+      "effort": 2,
+      "effort_reason": "Improving support processes and training is moderate effort.",
+      "impact": 5,
+      "confidence": "High",
+      "priority": 0.5303030303030303,
+      "quadrant": "Quick win",
+      "rank": 1
+    },
+    {
+      "id": "t2",
+      "name": "Delivery & Order Fulfillment",
+      "mentions": 25,
+      "share": 0.25252525252525254,
+      "ci_low": 0.17729258424187705,
+      "ci_high": 0.34624652833513464,
+      "avg_rating": 1.76,
+      "rating_gap": -0.5531313131313131,
+      "churn_mentions": 3,
+      "churn_share": 0.12,
+      "trend": null,
+      "type": "Issue",
+      "review_ids": [
+        "f857548a-ce9c-47c6-bb02-bd4394f64023",
+        "9ec0127b-e7c7-413b-9791-cde9a8473267",
+        "36366fcd-8efe-414d-95ae-c75de2e251ea",
+        "7bd26cab-8c2b-4465-8b71-515782078507",
+        "f708b896-fb89-4bfc-b40d-91e380a8983d",
+        "d8b04998-4e2e-4f6c-a380-65d272372619",
+        "a650e5ca-2a77-4522-8073-e11a2f900587",
+        "8eb8672a-f388-4635-b2ba-dc2139fcab39",
+        "c6a6fae6-ab40-4d2b-92ba-99eb97638297",
+        "7c879449-c611-4f4b-9c6c-f4e8d74af661",
+        "7caf201c-d8ea-448e-bb26-b4248d1710b9",
+        "6fbd149b-b52e-4880-bcc5-b5201b96cda3",
+        "f801586b-5a7a-41d7-93c1-8da72b7d2d44",
+        "ebc0b61a-e3dd-4513-abf6-63685347b2a1",
+        "8fc410f1-318a-4fa0-b8f6-56adc9584bfc",
+        "50a2466e-df71-41cc-9586-111aab3403fe",
+        "556187ad-42a1-427c-a3b3-28589ed1cc06",
+        "b3e98ced-cc93-4d37-b131-fcbbb072957b",
+        "26f72811-ce0a-4c35-bb5a-d3173e5c8938",
+        "926921eb-23e7-435f-b43b-25b401644354",
+        "96e13c8c-7ba3-429d-b838-90c621fea2fd",
+        "b985352b-dd89-41ec-aa94-c8fb24f99763",
+        "5800bf41-50ac-4af2-9762-2753c78aab03",
+        "4ec93030-cbdd-4687-bd5f-b90a3107c4c4",
+        "ec7e0dd1-0eb7-4533-88f4-6774a19e1a90"
+      ],
+      "evidence": [
+        {
+          "review_id": "7bd26cab-8c2b-4465-8b71-515782078507",
+          "quote": "what I ordered didn't even arrive in full"
+        },
+        {
+          "review_id": "556187ad-42a1-427c-a3b3-28589ed1cc06",
+          "quote": "never use this platform"
+        }
+      ],
+      "effort": 3,
+      "effort_reason": "Requires coordination with logistics and partner restaurants.",
+      "impact": 4,
+      "confidence": "High",
+      "priority": 0.3367003367003367,
+      "quadrant": "Major project",
+      "rank": 2
+    },
+    {
+      "id": "t3",
+      "name": "Pricing & Extra Charges",
+      "mentions": 11,
+      "share": 0.1111111111111111,
+      "ci_low": 0.0631849839688701,
+      "ci_high": 0.18809076436643388,
+      "avg_rating": 2.090909090909091,
+      "rating_gap": -0.22222222222222232,
+      "churn_mentions": 0,
+      "churn_share": 0.0,
+      "trend": null,
+      "type": "Issue",
+      "review_ids": [
+        "74eb1ee8-35ed-4bd8-9dae-173722790711",
+        "e8136eca-fc4c-47ec-9335-a988c9afff94",
+        "25c24383-3042-4b5f-a860-f9854f498834",
+        "7caf201c-d8ea-448e-bb26-b4248d1710b9",
+        "0d3cfc2b-eeb4-419d-8e84-7136a877f775",
+        "4293dec7-23e6-402a-b864-42c8b29a085a",
+        "cc92761b-6b32-4eda-812c-76dd682143c8",
+        "6181b46f-dcb5-4180-a4ad-e809f34a6dff",
+        "e23346fc-1a32-4d48-bf66-76c194258cec",
+        "033261c8-afb7-416b-b97d-08ef3c9d7e10",
+        "487ba1cb-f5bb-40fe-979b-b92dd5d0a91d"
+      ],
+      "evidence": [
+        {
+          "review_id": "e8136eca-fc4c-47ec-9335-a988c9afff94",
+          "quote": "listed product price is not not matching with real price of product in store"
+        },
+        {
+          "review_id": "25c24383-3042-4b5f-a860-f9854f498834",
+          "quote": "extra charges very bad application"
+        }
+      ],
+      "effort": 2,
+      "effort_reason": "Adjusting pricing transparency and discount logic is moderate.",
+      "impact": 4,
+      "confidence": "High",
+      "priority": 0.2222222222222222,
+      "quadrant": "Quick win",
+      "rank": 3
+    },
+    {
+      "id": "t5",
+      "name": "Refund & Cancellation Policies",
+      "mentions": 11,
+      "share": 0.1111111111111111,
+      "ci_low": 0.0631849839688701,
+      "ci_high": 0.18809076436643388,
+      "avg_rating": 1.0,
+      "rating_gap": -1.3131313131313131,
+      "churn_mentions": 0,
+      "churn_share": 0.0,
+      "trend": null,
+      "type": "Issue",
+      "review_ids": [
+        "e9c190fe-8f54-49d3-8cec-105b7b61848b",
+        "bb699fe0-79a7-4281-a71c-7c77a4eb4293",
+        "55601b11-2282-4ede-a2d9-dd7f2167727d",
+        "1383f042-b2d5-4214-9e8a-69bb62c2cb6e",
+        "c65d7af6-5c76-431a-a185-f7ba06251517",
+        "1629c5bf-40c2-417f-b6fc-f56ed5fcc5ae",
+        "5800bf41-50ac-4af2-9762-2753c78aab03",
+        "437ce03c-c824-443b-aa88-7cf0c90590b4",
+        "9bc68eaf-04fd-4926-a902-1c689a419d5e",
+        "646e0c5f-ba6a-4388-ba74-b6aa9c51e056",
+        "ec7e0dd1-0eb7-4533-88f4-6774a19e1a90"
+      ],
+      "evidence": [
+        {
+          "review_id": "bb699fe0-79a7-4281-a71c-7c77a4eb4293",
+          "quote": "refund request was rejected"
+        },
+        {
+          "review_id": "55601b11-2282-4ede-a2d9-dd7f2167727d",
+          "quote": "There is a lot of refund issues in this app 🤐"
+        }
+      ],
+      "effort": 3,
+      "effort_reason": "Policy changes and process improvements needed.",
+      "impact": 5,
+      "confidence": "High",
+      "priority": 0.1851851851851852,
+      "quadrant": "Major project",
+      "rank": 4
+    },
+    {
+      "id": "t4",
+      "name": "App Usability & Technical Issues",
+      "mentions": 4,
+      "share": 0.04040404040404041,
+      "ci_low": 0.015822382974672186,
+      "ci_high": 0.09932168323977801,
+      "avg_rating": 1.25,
+      "rating_gap": -1.0631313131313131,
+      "churn_mentions": 0,
+      "churn_share": 0.0,
+      "trend": null,
+      "type": "Issue",
+      "review_ids": [
+        "e9c190fe-8f54-49d3-8cec-105b7b61848b",
+        "613449c3-731b-4142-be61-0567e579a1d6",
+        "40c9cdf4-f780-4cb6-9579-76cb037115b7",
+        "4ec93030-cbdd-4687-bd5f-b90a3107c4c4"
+      ],
+      "evidence": [
+        {
+          "review_id": "613449c3-731b-4142-be61-0567e579a1d6",
+          "quote": "unable to open my cart 😞 it's been 2 day's"
+        },
+        {
+          "review_id": "40c9cdf4-f780-4cb6-9579-76cb037115b7",
+          "quote": "can't login, it's frustrating"
+        }
+      ],
+      "effort": 3,
+      "effort_reason": "Technical fixes may need development resources.",
+      "impact": 5,
+      "confidence": "Medium",
+      "priority": 0.053872053872053884,
+      "quadrant": "Major project",
+      "rank": 5
+    },
+    {
+      "id": "t6",
+      "name": "Positive Feedback",
+      "mentions": 29,
+      "share": 0.29292929292929293,
+      "ci_low": 0.21236502469141286,
+      "ci_high": 0.3889636205260867,
+      "avg_rating": 4.689655172413793,
+      "rating_gap": 2.3765238592824796,
+      "churn_mentions": 0,
+      "churn_share": 0.0,
+      "trend": null,
+      "type": "Strength",
+      "review_ids": [
+        "e5bf4134-6007-4ffd-8401-b02b86dfe240",
+        "64669e47-fa2a-4b07-9e59-ebf496ca8536",
+        "8535d46e-2bc6-4302-ac09-c262c66fd9b3",
+        "b387539a-d6fd-4881-b052-41c1de706a3e",
+        "17bf4a09-5ae5-44a1-954f-1e4dec37a364",
+        "bb48b4f8-3e10-4411-b783-c77e4107a91c",
+        "b1bff835-05e5-40ad-939a-694620a792ec",
+        "82032c4e-de7a-4541-ac4c-fce206a3a81f",
+        "6e97803b-f899-49d2-b94f-57e1ef9b429f",
+        "e1acb30a-30e7-44db-95d8-bc0d9e8748f2",
+        "983ab98b-aa7b-47ef-8333-80b0d7498c08",
+        "1606eb23-8825-481b-9c60-ef5911d8f93a",
+        "c7c1d59d-f82e-401f-8971-46cb2e77e51c",
+        "7b3eb39c-a346-4aac-81c0-e6c83b4a5a52",
+        "7c879449-c611-4f4b-9c6c-f4e8d74af661",
+        "7143ff80-15ed-4c39-b0c3-26c78a28c4bd",
+        "7caf201c-d8ea-448e-bb26-b4248d1710b9",
+        "00187a08-3074-443b-904d-d709d526bee2",
+        "a9f1be70-0f59-43c1-8182-d5c050a60ea2",
+        "8b4f7e09-cca3-4e14-be9c-19ac98f0e909",
+        "9fe0914c-e886-41a2-bff6-77ee90e67ecd",
+        "b60c291e-2a55-4ee3-b205-917ea2655fa5",
+        "16c3ea74-7ab4-4fc5-90a9-f67c2d9623c9",
+        "d4d7e333-2bce-42b9-b836-6bb90524459b",
+        "46ff63dd-5009-47d2-bba6-b60a0e76091c",
+        "d93a494b-5bd0-4116-a208-5eda8ba4f6e0",
+        "2cfa9e2b-7526-40dc-92eb-05d32d22b08f",
+        "96e13c8c-7ba3-429d-b838-90c621fea2fd",
+        "f50833f8-ccfa-48be-ad37-ff2ae7b8e893"
+      ],
+      "evidence": [
+        {
+          "review_id": "e5bf4134-6007-4ffd-8401-b02b86dfe240",
+          "quote": "good nice 👍👏👏😊😊 ❤❤❤"
+        },
+        {
+          "review_id": "64669e47-fa2a-4b07-9e59-ebf496ca8536",
+          "quote": "very good app nd kind responsible for costumer"
+        }
+      ],
+      "effort": 1,
+      "effort_reason": "Low effort, just to capture strengths.",
+      "impact": 1,
+      "confidence": "High",
+      "priority": 0.29292929292929293,
+      "quadrant": "Strength",
+      "rank": 6
+    }
+  ],
+  "other_share": 0.1414141414141414,
+  "coverage": 0.8585858585858586
+}

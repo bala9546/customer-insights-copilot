@@ -6,7 +6,7 @@ Two entry points: `agent.py` runs a fixed 9-step pipeline; `agentic.py` lets the
 
 **Design rule:** the model labels text and writes prose; code does every count, interval, ranking and check; a human approves the theme list before anything is counted.
 
-**Real-data runs:** 250 Play Store reviews each of WhatsApp ([memo](examples/whatsapp_run/memo.md)) and Swiggy ([memo](examples/swiggy_run/memo.md)); all hard checks passed. An offline demo run on illustrative data is in [`examples/sample_run/memo.md`](examples/sample_run/memo.md).
+**Real-data runs:** 250 Play Store reviews each of WhatsApp ([memo](examples/whatsapp_run/memo.md)) and Swiggy ([memo](examples/swiggy_run/memo.md)); all hard checks passed. A **live agentic run** on Groq is in [`examples/swiggy_live_run/memo.md`](examples/swiggy_live_run/memo.md). An offline demo run on illustrative data is in [`examples/sample_run/memo.md`](examples/sample_run/memo.md).
 
 ## Ways to run the pipeline (`agent.py`)
 

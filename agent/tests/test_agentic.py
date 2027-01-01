@@ -103,6 +103,21 @@ class GuardTests(unittest.TestCase):
             self.assertIn("No metrics", self.ws.run("submit_brief", brief)["error"])
         self.assertEqual(self.ws.calls.get("submit_brief", 0), 0)
 
+    def test_unhedged_causes_get_one_repair_round(self):
+        themes = [{"id": i, "name": n, "definition": d, "effort": e} for i, n, d, e, *_ in agentic.MOCK_THEMES]
+        self.ws.run("propose_codebook", {"themes": themes})
+        self.ws.run("label_reviews", {})
+        facts = self.ws.run("compute_metrics", {})["themes_ranked"]
+        brief = MockModel()._brief(facts)
+        for t in brief["themes"]:
+            t["root_cause_hypothesis"] = "The release broke the flow."  # stated as fact
+        first = self.ws.run("submit_brief", brief)
+        self.assertFalse(first["passed"])
+        self.assertIn("hypotheses", first["problems"][0])
+        second = self.ws.run("submit_brief", brief)  # only one repair round is asked for
+        self.assertTrue(second["passed"])
+        self.assertTrue(second["warnings"])
+
     def test_search(self):
         reviews, _ = load_reviews(SAMPLE)
         top = search_reviews(reviews, "otp sign up", 3)

@@ -90,6 +90,7 @@ Write the brief:
 - headline: one sentence that directly answers the client question
 - summary: two or three sentences
 - themes: one entry for every theme listed, with id (as given), root_cause_hypothesis, business_impact, action, owner (a team), kpi (a metric name, no target number)
+- business_impact: what the problem costs if it is not fixed, not the benefit of fixing it
 - follow_up_question: one specific question that offers the next step
 {fixes}
 Remember: no digits or numbers anywhere, no money estimates, causes as hypotheses.

@@ -1,0 +1,53 @@
+{
+  "themes": [
+    {
+      "id": "t1",
+      "name": "Customer Support Experience",
+      "definition": "Reviews mentioning contact with support, response time, AI bots, or overall support satisfaction.",
+      "effort": 2,
+      "effort_reason": "Improving support processes and training is moderate effort."
+    },
+    {
+      "id": "t2",
+      "name": "Delivery & Order Fulfillment",
+      "definition": "Reviews about late deliveries, missing items, rider communication, or order not arriving.",
+      "effort": 3,
+      "effort_reason": "Requires coordination with logistics and partner restaurants."
+    },
+    {
+      "id": "t3",
+      "name": "Pricing & Extra Charges",
+      "definition": "Reviews complaining about high prices, unexpected extra charges, discount codes not applied, or perceived unfair pricing.",
+      "effort": 2,
+      "effort_reason": "Adjusting pricing transparency and discount logic is moderate."
+    },
+    {
+      "id": "t4",
+      "name": "App Usability & Technical Issues",
+      "definition": "Reviews mentioning app crashes, slow performance, confusing UI, or update problems.",
+      "effort": 3,
+      "effort_reason": "Technical fixes may need development resources."
+    },
+    {
+      "id": "t5",
+      "name": "Refund & Cancellation Policies",
+      "definition": "Reviews about refunds not being processed, cancellation difficulties, or perceived fraud.",
+      "effort": 3,
+      "effort_reason": "Policy changes and process improvements needed."
+    },
+    {
+      "id": "t6",
+      "name": "Positive Feedback",
+      "definition": "Reviews that express satisfaction, praise for value, app convenience, or good experiences.",
+      "effort": 1,
+      "effort_reason": "Low effort, just to capture strengths."
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "definition": "Fits no theme above.",
+      "effort": 3,
+      "effort_reason": ""
+    }
+  ]
+}
