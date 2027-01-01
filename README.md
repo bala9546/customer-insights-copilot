@@ -26,6 +26,23 @@ Two runs with the Python agent on **250 real Google Play reviews each** (India, 
 
 **Method:** the model steps (theme list, labels, brief) were run with Claude Opus 5.5, recorded, and replayed through the agent (`--model replay`). Every count, interval, quote check and priority score was computed by the agent's code. The raw reviews and per-review labels are not republished.
 
+## Tested live through an API
+The agentic mode ran **live on Groq's API** (`openai/gpt-oss-120b`, free tier) on the same 250 Swiggy reviews, choosing its own steps in 7 tool calls, with the theme list reviewed and approved by a human. [Live memo](agent/examples/swiggy_live_run/memo.md) · [agent steps](agent/examples/swiggy_live_run/agent_trace.json).
+
+| Swiggy | Replayed run | Live agentic run |
+|---|---|---|
+| Model | Claude Opus 5.5 (recorded) | gpt-oss-120b on Groq (live) |
+| Top issues | Support and refunds 26%, delivery failures 20% | Support 21%, delivery and fulfilment 25% |
+| Negative sentiment | 66% | 68% |
+| Say they are leaving | 5 | 6 |
+| Coverage (reviews in a named theme) | 98% | 86% |
+| Hard checks passed | 7 of 7 | 7 of 7 |
+
+**What the comparison shows**
+- **The conclusion held across two different models:** support failures and delivery failures are Swiggy's two biggest problems, at similar sizes. Themes are drawn slightly differently (the live run split refunds into their own theme), which is why the shares differ.
+- **Verification did real work:** the labelling model's first pass had 18 of 99 labels rejected (quotes not word for word, or themes outside the approved list); all 18 were redone and passed on retry.
+- **What the live run exposed, and what changed:** the first live attempts hit a firewall block, a request-size limit and an agent stuck after revising its theme list; each became a fix in the harness. The soft checks also caught causes stated as facts rather than hypotheses, so the agent now gets one repair round for them, and its instructions now ask for an answer-first headline and for impact as the cost of the problem.
+
 ## The problem
 Feedback arrives as hundreds of unstructured reviews, tickets and comments. A manager or consultant must turn it into a decision, and an AI summary is useless if it cannot be checked ("users are unhappy" with no source).
 
